@@ -1,0 +1,172 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e243a1fc-350b-4dd7-84b1-066440f9af4d",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        240
+      ],
+      "webhookId": "58e6c684-bf3d-48b1-9e51-26efac0034bc"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "279342b0-6a96-4bd2-8a10-8d26c4819ec7",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.6,
+      "position": [
+        208,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "sentence-transformers/all-MiniLM-L6-v2",
+        "options": {}
+      },
+      "id": "7e3043d5-3114-4751-a6e2-98ad35a7a3f1",
+      "name": "Hugging Face Inference Model",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        336,
+        592
+      ],
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "O5NVpbXVto6K66Jt",
+          "name": "HuggingFaceApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-2.0-flash-exp:free",
+        "options": {}
+      },
+      "id": "9875dd96-ae9f-410c-88c9-19d33b8b1703",
+      "name": "OpenRouter",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1,
+      "position": [
+        0,
+        496
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "oXdM7sa2Upfr7ETP",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "epstein_files_search",
+        "description": "Search through the 3.6TB Epstein database"
+      },
+      "id": "1d957a9d-19e8-4dcc-bb56-96045bc7a15a",
+      "name": "Epstein Files Search",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        448,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "qdrantCollection": "epstein_research",
+        "options": {}
+      },
+      "id": "4bc9c0ea-a767-46dc-8811-b9983d3dcfdc",
+      "name": "Qdrant Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1,
+      "position": [
+        544,
+        592
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "QiHupSHA1ZvX878j",
+          "name": "QdrantApi account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hugging Face Inference Model": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Epstein Files Search",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Epstein Files Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Epstein Files Search",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "062a3a67e6b4184482a216016e99ed559b2781575b3287b3a77910e3f02bd836"
+  }
+}
